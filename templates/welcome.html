@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DoubtDesk — Student Doubt Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FAFAF8;
+    --text: #1A1916;
+    --text-2: #5C5A55;
+    --text-3: #9A9890;
+    --border: rgba(0,0,0,0.08);
+    --teal: #0F6E56;
+    --teal-bg: #E1F5EE;
+    --surface: #FFFFFF;
+    --accent-soft: #F0EFE9;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── FLOATING ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0;
+    animation: orbFloat 3s ease forwards;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(15,110,86,0.12), transparent 70%);
+    top: -100px; right: -100px;
+    animation-delay: 0.2s;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(83,74,183,0.08), transparent 70%);
+    bottom: -50px; left: -100px;
+    animation-delay: 0.5s;
+  }
+  .orb-3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(186,117,23,0.07), transparent 70%);
+    top: 40%; left: 40%;
+    animation-delay: 0.8s;
+  }
+  @keyframes orbFloat {
+    to { opacity: 1; }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    animation: fadeDown 0.8s ease 0.3s forwards;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: var(--text);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    font-size: 16px; color: white;
+  }
+  .logo-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    color: var(--text);
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--text);
+    color: white;
+    border: none;
+  }
+  .nav-btn:hover { background: #333; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    letter-spacing: 0.3px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    color: var(--text);
+    max-width: 800px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.8s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--teal);
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: var(--text-2);
+    max-width: 520px;
+    line-height: 1.6;
+    font-weight: 400;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.1s forwards;
+  }
+
+  .hero-actions {
+    margin-top: 40px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.3s forwards;
+  }
+  .btn-hero-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--text);
+    color: white;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    box-shadow: 0 4px 14px rgba(26,25,22,0.2);
+  }
+  .btn-hero-primary:hover {
+    background: #333;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,25,22,0.25);
+  }
+  .btn-hero-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--text-2);
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-hero-ghost:hover {
+    background: var(--surface);
+    color: var(--text);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  /* ── FEATURES STRIP ── */
+  .features {
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.6s forwards;
+    position: relative;
+    z-index: 1;
+  }
+  .feature-item {
+    flex: 1;
+    padding: 28px 32px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .feature-item:last-child { border-right: none; }
+  .feature-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .feature-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .feature-desc  { font-size: 13px; color: var(--text-3); line-height: 1.5; }
+
+  /* ── STATS SECTION ── */
+  .stats-section {
+    padding: 80px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.9s forwards;
+  }
+  .stats-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 48px;
+  }
+  .stats-grid {
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-lbl { font-size: 14px; color: var(--text-3); margin-top: 6px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-3);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-3);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 2s forwards;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 32px;
+    background: linear-gradient(to bottom, var(--text-3), transparent);
+    animation: scrollPulse 1.8s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .features { flex-direction: column; }
+    .feature-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .feature-item:last-child { border-bottom: none; }
+    .stats-grid { gap: 40px; }
+    .stat-num { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ORBS -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-mark">D</div>
+    <span class="logo-name">DoubtDesk</span>
+  </a>
+  <a href="{% url 'login' %}" class="nav-btn">Sign in →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    CSE Mini Project · Student Doubt Tracker
+  </div>
+
+  <h1 class="hero-title">
+    Every doubt deserves<br>
+    a great <em>answer</em>
+  </h1>
+
+  <p class="hero-sub">
+    DoubtDesk helps students raise doubts, track progress, and get answers from peers and teachers — all in one beautiful place.
+  </p>
+
+  <div class="hero-actions">
+    <a href="{% url 'login' %}" class="btn-hero-primary">
+      Get started →
+    </a>
+    <a href="#features" class="btn-hero-ghost">
+      Learn more
+    </a>
+  </div>
+
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="features" id="features">
+  <div class="feature-item">
+    <div class="feature-icon">🎓</div>
+    <div>
+      <div class="feature-title">Student Profiles</div>
+      <div class="feature-desc">Manage student records with roll number, branch, and email.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon">💬</div>
+    <div>
+      <div class="feature-title">Raise Doubts</div>
+      <div class="feature-desc">Log doubts by subject with priority levels and track their status.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon">✅</div>
+    <div>
+      <div class="feature-title">Answer & Resolve</div>
+      <div class="feature-desc">Anyone can post answers. Accept the best one to mark it resolved.</div>
+    </div>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon">📊</div>
+    <div>
+      <div class="feature-title">Live Dashboard</div>
+      <div class="feature-desc">Track open, pending and resolved doubts at a glance.</div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-label">Built for your classroom</div>
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-lbl">Priority Levels</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-lbl">Answers per Doubt</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">8</div>
+      <div class="stat-lbl">Branches Supported</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">1</div>
+      <div class="stat-lbl">Click to Resolve</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span style="font-family:'Instrument Serif',serif;font-size:15px;color:#5C5A55;">DoubtDesk</span>
+  &nbsp;·&nbsp; Student Doubt Tracker &nbsp;·&nbsp; CSE Mini Project
+</footer>
+
+{% load static %}
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }} — DoubtDesk{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <div class="breadcrumb anim">
+    <a href="{% url 'student_list' %}">Students</a>
+    <sep>/</sep>
+    <span>{{ student.name }}</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;">
+
+    <!-- PROFILE CARD -->
+    <div class="anim">
+      <div class="card card-body">
+        <div style="text-align:center;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:20px;">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--accent-soft);border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--text-2);margin:0 auto 12px;">
+            {{ student.name|slice:":2"|upper }}
+          </div>
+          <h2 style="font-size:17px;font-weight:600;line-height:1.2;">{{ student.name }}</h2>
+          <p style="font-size:13px;color:var(--text-3);margin-top:4px;">{{ student.roll_number }}</p>
+          <span class="badge badge-branch" style="margin-top:8px;display:inline-flex;">{{ student.branch }}</span>
+        </div>
+
+        <div class="detail-row">
+          <div class="detail-key">Email</div>
+          <div class="detail-val" style="font-size:13px;word-break:break-all;">{{ student.email }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-key">Joined</div>
+          <div class="detail-val">{{ student.created_at|date:"d M Y" }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-key">Total Doubts</div>
+          <div class="detail-val"><strong>{{ student.doubt_set.count }}</strong></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:20px;">
+          <a href="{% url 'student_edit' student.pk %}" class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;">Edit</a>
+          <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger btn-sm" style="flex:1;justify-content:center;">Delete</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOUBTS -->
+    <div class="anim-2">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="font-size:16px;font-weight:600;">Doubts by {{ student.name }}</h2>
+        <a href="{% url 'doubt_create' %}?student={{ student.pk }}" class="btn btn-primary btn-sm">+ Add Doubt</a>
+      </div>
+
+      {% if student.doubt_set.all %}
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for doubt in student.doubt_set.all %}
+        <a href="{% url 'doubt_detail' doubt.pk %}" style="text-decoration:none;">
+          <div class="card" style="padding:16px 20px;display:flex;align-items:center;gap:14px;transition:box-shadow 0.15s,transform 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-lg)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span class="badge badge-subject">{{ doubt.subject }}</span>
+                {% if doubt.priority == 'high' %}<span class="badge badge-high">High</span>
+                {% elif doubt.priority == 'medium' %}<span class="badge badge-medium">Medium</span>
+                {% else %}<span class="badge badge-low">Low</span>{% endif %}
+              </div>
+              <p style="font-size:14px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ doubt.description|truncatewords:12 }}</p>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              {% if doubt.status == 'open' %}<span class="badge badge-open">Open</span>
+              {% elif doubt.status == 'pending' %}<span class="badge badge-pending">Pending</span>
+              {% else %}<span class="badge badge-closed">Closed</span>{% endif %}
+              <div style="font-size:12px;color:var(--text-3);margin-top:4px;">{{ doubt.raised_on|date:"d M" }}</div>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card">
+        <div class="empty-state" style="padding:48px 24px;">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">No doubts raised</div>
+          <div class="empty-desc">This student hasn't raised any doubts yet.</div>
+          <a href="{% url 'doubt_create' %}?student={{ student.pk }}" class="btn btn-primary btn-sm">+ Raise first doubt</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

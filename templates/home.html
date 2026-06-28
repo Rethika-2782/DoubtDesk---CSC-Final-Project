@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — DoubtDesk{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <!-- HERO -->
+  <div style="margin-bottom:40px;" class="anim">
+    <p style="font-size:13px;color:var(--text-3);font-weight:500;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px;">Good morning 👋</p>
+    <h1 class="page-title">Student Doubt Tracker</h1>
+    <p class="page-subtitle">Track, manage and resolve student doubts — all in one place.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row anim-2">
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--text-3);">🎓</div>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value" style="color:var(--text);">{{ total_students }}</div>
+      <div class="stat-desc">registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--teal);">💬</div>
+      <div class="stat-label">Total Doubts</div>
+      <div class="stat-value" style="color:var(--text);">{{ total_doubts }}</div>
+      <div class="stat-desc">raised so far</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--amber);">⏳</div>
+      <div class="stat-label">Open</div>
+      <div class="stat-value" style="color:var(--amber);">{{ open_doubts }}</div>
+      <div class="stat-desc">awaiting resolution</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--teal);">✅</div>
+      <div class="stat-label">Resolved</div>
+      <div class="stat-value" style="color:var(--teal);">{{ resolved_doubts }}</div>
+      <div class="stat-desc">closed doubts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="color:var(--red);">🔴</div>
+      <div class="stat-label">High Priority</div>
+      <div class="stat-value" style="color:var(--red);">{{ high_priority }}</div>
+      <div class="stat-desc">need attention</div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMNS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="anim-3">
+
+    <!-- RECENT DOUBTS -->
+    <div class="card" style="grid-column:1/-1;">
+      <div style="padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <h2 style="font-size:16px;font-weight:600;">Recent Doubts</h2>
+          <p style="font-size:13px;color:var(--text-3);margin-top:2px;">Latest submissions from students</p>
+        </div>
+        <a href="{% url 'doubt_list' %}" class="btn btn-ghost btn-sm">View all →</a>
+      </div>
+      <div class="card-body" style="padding-top:16px;">
+        {% if recent_doubts %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for doubt in recent_doubts %}
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar">{{ doubt.student.name|slice:":2"|upper }}</div>
+                    <div>
+                      <div style="font-weight:500;font-size:14px;">{{ doubt.student.name }}</div>
+                      <div style="font-size:12px;color:var(--text-3);">{{ doubt.student.roll_number }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-subject">{{ doubt.subject }}</span></td>
+                <td>
+                  {% if doubt.priority == 'high' %}<span class="badge badge-high"><span class="badge-dot"></span>High</span>
+                  {% elif doubt.priority == 'medium' %}<span class="badge badge-medium"><span class="badge-dot"></span>Medium</span>
+                  {% else %}<span class="badge badge-low"><span class="badge-dot"></span>Low</span>{% endif %}
+                </td>
+                <td>
+                  {% if doubt.status == 'open' %}<span class="badge badge-open"><span class="badge-dot"></span>Open</span>
+                  {% elif doubt.status == 'pending' %}<span class="badge badge-pending"><span class="badge-dot"></span>Pending</span>
+                  {% else %}<span class="badge badge-closed"><span class="badge-dot"></span>Closed</span>{% endif %}
+                </td>
+                <td class="td-muted" style="font-size:13px;">{{ doubt.raised_on|date:"d M Y" }}</td>
+                <td><a href="{% url 'doubt_detail' doubt.pk %}" class="link">View →</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">No doubts yet</div>
+          <div class="empty-desc">Students haven't raised any doubts yet.</div>
+          <a href="{% url 'doubt_create' %}" class="btn btn-primary">+ Add first doubt</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;" class="anim-3">
+    <a href="{% url 'student_create' %}" style="text-decoration:none;">
+      <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;transition:box-shadow 0.15s,transform 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-lg)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🎓</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Add Student</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Register a new student</div>
+        </div>
+      </div>
+    </a>
+    <a href="{% url 'doubt_create' %}" style="text-decoration:none;">
+      <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;transition:box-shadow 0.15s,transform 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-lg)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">Raise Doubt</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Log a new question</div>
+        </div>
+      </div>
+    </a>
+    <a href="{% url 'student_list' %}" style="text-decoration:none;">
+      <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;transition:box-shadow 0.15s,transform 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-lg)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📋</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">All Students</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Manage student records</div>
+        </div>
+      </div>
+    </a>
+    <a href="{% url 'doubt_list' %}" style="text-decoration:none;">
+      <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;transition:box-shadow 0.15s,transform 0.15s;" onmouseover="this.style.boxShadow='var(--shadow-lg)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--purple-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📊</div>
+        <div>
+          <div style="font-weight:600;font-size:14px;">All Doubts</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px;">Filter &amp; manage doubts</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

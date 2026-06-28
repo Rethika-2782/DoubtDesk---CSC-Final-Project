@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Delete Doubt — DoubtDesk{% endblock %}
+
+{% block content %}
+<div class="page-sm">
+  <div style="margin-top:40px;" class="anim">
+    <div class="card card-body" style="text-align:center;padding:48px 40px;">
+      <div style="font-size:48px;margin-bottom:16px;">🗑️</div>
+      <h1 style="font-size:20px;font-weight:600;margin-bottom:8px;">Delete this Doubt?</h1>
+      <p style="color:var(--text-2);font-size:14px;margin-bottom:6px;">Doubt #{{ doubt.pk }} — <strong>{{ doubt.subject }}</strong></p>
+      <p style="font-size:13px;color:var(--text-3);margin-bottom:24px;">Raised by {{ doubt.student.name }} on {{ doubt.raised_on|date:"d M Y" }}</p>
+      <div style="background:var(--red-bg);border:1px solid rgba(163,45,45,0.2);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:28px;text-align:left;">
+        <p style="font-size:13px;color:var(--red);font-weight:500;">⚠️ This action is permanent and cannot be undone.</p>
+      </div>
+      <form method="post" style="display:flex;gap:10px;justify-content:center;">
+        {% csrf_token %}
+        <a href="{% url 'doubt_list' %}" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-danger">Yes, Delete Doubt</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
