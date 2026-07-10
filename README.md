@@ -11,7 +11,7 @@ Open the project folder in VS Code terminal and run:
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-mysql -u root -pVaisara18327#! -e "CREATE DATABASE IF NOT EXISTS doubt_tracker_db;"
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS doubt_tracker_db;"
 python manage.py makemigrations
 python manage.py migrate
 python manage.py createsuperuser
